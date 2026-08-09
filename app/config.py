@@ -29,7 +29,11 @@ class Config:
     timeout_consulta: float = float(os.getenv("TIMEOUT_CONSULTA", "10"))
     # Curto de propósito: a agregação por UF varre partições de milhões de
     # linhas e DEVE estourar nas UFs grandes. Ver routers/ufs.py.
-    timeout_agregacao: float = float(os.getenv("TIMEOUT_AGREGACAO", "15"))
+    # Calibrado sob emulação (Apple Silicon/Rosetta): RR (~74k linhas) soma em
+    # ~0,3s; as UFs populosas passam de 4s e os gigantes BA/SP de ~7s. 3s deixa
+    # os estados pequenos totalizarem e faz os grandes estourarem com folga —
+    # sem intermitência quando a máquina está sob carga.
+    timeout_agregacao: float = float(os.getenv("TIMEOUT_AGREGACAO", "3"))
 
     # Paginação
     pagina_padrao: int = int(os.getenv("PAGINA_PADRAO", "20"))

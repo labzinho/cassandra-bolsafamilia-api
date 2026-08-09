@@ -177,7 +177,7 @@ código IBGE, SIAFI ou outro: o que a base usa é o que o catálogo devolve.
 | `CASSANDRA_DC` | *(vazio)* | em branco, o driver descobre o datacenter do nó; só defina em cluster multi-DC |
 | `AUTH_MODE` | `aberto` | `titular` exige o header `X-NIS-Titular` e devolve 403 para outro NIS |
 | `TIMEOUT_CONSULTA` | `10` | segundos |
-| `TIMEOUT_AGREGACAO` | `15` | segundos, para `/ufs/{uf}/total` |
+| `TIMEOUT_AGREGACAO` | `3` | segundos, para `/ufs/{uf}/total`; curto de propósito, para as UFs grandes estourarem |
 | `PAGINA_PADRAO` / `PAGINA_MAXIMA` | `20` / `200` | |
 | `CATALOGO_CACHE` | `/app/cache/municipios.json` | |
 

@@ -50,7 +50,7 @@ services:
       # conectar. Só vale definir num cluster com mais de um DC.
       # "aberto" no laboratório inteiro. A Parte II troca para "titular".
       AUTH_MODE: aberto
-      TIMEOUT_AGREGACAO: "15"
+      TIMEOUT_AGREGACAO: "3"
     volumes:
       - apicache:/app/cache
 
