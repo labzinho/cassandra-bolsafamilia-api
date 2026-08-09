@@ -1,0 +1,51 @@
+# Ambiente completo: Cassandra pré-carregado com os pagamentos do Bolsa Família
+# e a API que fica na frente dele.
+#
+#   docker compose up -d
+#
+# O comando só devolve o prompt quando a API está de fato utilizável — ela
+# depende do healthcheck do Cassandra, e o healthcheck dela só passa depois que
+# o catálogo de municípios termina de ser construído.
+
+services:
+  cassandra:
+    image: ghcr.io/infobarbosa/cassandra-bolsafamilia-preloaded:latest
+    container_name: cassandra-bolsafamilia
+    ports:
+      - "9042:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: infobarbosainc
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_RACK: RAC1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: 2G
+      HEAP_NEWSIZE: 400M
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'SELECT release_version FROM system.local' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 60s
+
+  api:
+    image: ghcr.io/infobarbosa/cassandra-bolsafamilia-api:latest
+    # Para desenvolver a própria API, comente a linha acima e descomente:
+    # build: .
+    container_name: bolsafamilia-api
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      CASSANDRA_HOSTS: cassandra
+      CASSANDRA_KEYSPACE: bolsa_familia
+      CASSANDRA_DC: datacenter1
+      # "aberto" no laboratório inteiro. A Parte II troca para "titular".
+      AUTH_MODE: aberto
+      TIMEOUT_AGREGACAO: "15"
+    volumes:
+      - apicache:/app/cache
+
+volumes:
+  apicache:
