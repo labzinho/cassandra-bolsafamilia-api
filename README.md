@@ -66,6 +66,12 @@ Resultado
 
 Documentação interativa em <http://localhost:8000/docs>.
 
+> **Mac com Apple Silicon.** A imagem `cassandra-bolsafamilia-preloaded` só é
+> publicada para `amd64`, então o compose a roda emulada (`platform: linux/amd64`).
+> Funciona, mas fica mais lenta — ative *Settings › General › Use Rosetta for
+> x86_64/amd64 emulation* no Docker Desktop para reduzir a penalidade. A imagem
+> desta API é multi-arquitetura e roda nativa.
+
 ---
 
 ## Rotas
@@ -168,7 +174,7 @@ código IBGE, SIAFI ou outro: o que a base usa é o que o catálogo devolve.
 | `CASSANDRA_HOSTS` | `cassandra` | lista separada por vírgula |
 | `CASSANDRA_PORT` | `9042` | |
 | `CASSANDRA_KEYSPACE` | `bolsa_familia` | |
-| `CASSANDRA_DC` | `datacenter1` | usado pela política de balanceamento |
+| `CASSANDRA_DC` | *(vazio)* | em branco, o driver descobre o datacenter do nó; só defina em cluster multi-DC |
 | `AUTH_MODE` | `aberto` | `titular` exige o header `X-NIS-Titular` e devolve 403 para outro NIS |
 | `TIMEOUT_CONSULTA` | `10` | segundos |
 | `TIMEOUT_AGREGACAO` | `15` | segundos, para `/ufs/{uf}/total` |

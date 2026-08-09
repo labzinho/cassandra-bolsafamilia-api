@@ -113,10 +113,13 @@ class Conexao:
                 espera = min(espera * 2, 30)
 
     def _conectar(self) -> None:
+        # Sem CASSANDRA_DC definido, deixamos o driver descobrir o datacenter
+        # do nó a que se conectou. Fixar o nome errado é uma das formas mais
+        # chatas de falhar: conecta, mas nenhuma consulta encontra réplica.
+        dc = DCAwareRoundRobinPolicy(local_dc=cfg.datacenter) if cfg.datacenter \
+            else DCAwareRoundRobinPolicy()
         perfil = ExecutionProfile(
-            load_balancing_policy=TokenAwarePolicy(
-                DCAwareRoundRobinPolicy(local_dc=cfg.datacenter)
-            ),
+            load_balancing_policy=TokenAwarePolicy(dc),
             consistency_level=ConsistencyLevel.LOCAL_ONE,
             request_timeout=cfg.timeout_consulta,
             row_factory=dict_factory,

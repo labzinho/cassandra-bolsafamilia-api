@@ -20,7 +20,10 @@ class Config:
     hosts: list[str] = field(default_factory=lambda: _lista("CASSANDRA_HOSTS", "cassandra"))
     porta: int = int(os.getenv("CASSANDRA_PORT", "9042"))
     keyspace: str = os.getenv("CASSANDRA_KEYSPACE", "bolsa_familia")
-    datacenter: str = os.getenv("CASSANDRA_DC", "datacenter1")
+    # Em branco = deixa o driver descobrir o datacenter do nó ao conectar.
+    # Definir isso só é necessário em cluster com mais de um datacenter, e
+    # errar o nome é uma das formas mais chatas de não conseguir conectar.
+    datacenter: str = os.getenv("CASSANDRA_DC", "")
 
     # Tempos
     timeout_consulta: float = float(os.getenv("TIMEOUT_CONSULTA", "10"))

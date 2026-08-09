@@ -9,15 +9,21 @@
 
 services:
   cassandra:
-    image: ghcr.io/infobarbosa/cassandra-bolsafamilia-preloaded:latest
+    image: ghcr.io/infobarbosa/cassandra-bolsafamilia-preloaded:${CASSANDRA_TAG:-5.0.8}
     container_name: cassandra-bolsafamilia
+    # A imagem pré-carregada só existe para amd64. Em Mac com Apple Silicon ela
+    # roda emulada — funciona, mas é mais lenta. Em Docker Desktop, ative
+    # Settings › General › "Use Rosetta for x86_64/amd64 emulation" para reduzir
+    # bastante essa penalidade.
+    platform: linux/amd64
     ports:
       - "9042:9042"
+    # Nenhuma variável CASSANDRA_* aqui, de propósito. Os dados já vêm gravados
+    # na imagem, e o nó registra em system.local o datacenter e o rack com que
+    # foi criado. Sobrescrever CASSANDRA_DC, CASSANDRA_RACK ou o snitch faz o
+    # Cassandra se recusar a subir, com "Cannot start node if snitch's data
+    # center differs from previous data center".
     environment:
-      CASSANDRA_CLUSTER_NAME: infobarbosainc
-      CASSANDRA_DC: datacenter1
-      CASSANDRA_RACK: RAC1
-      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
       MAX_HEAP_SIZE: 2G
       HEAP_NEWSIZE: 400M
     healthcheck:
@@ -40,7 +46,8 @@ services:
     environment:
       CASSANDRA_HOSTS: cassandra
       CASSANDRA_KEYSPACE: bolsa_familia
-      CASSANDRA_DC: datacenter1
+      # CASSANDRA_DC fica em branco: o driver descobre o datacenter do nó ao
+      # conectar. Só vale definir num cluster com mais de um DC.
       # "aberto" no laboratório inteiro. A Parte II troca para "titular".
       AUTH_MODE: aberto
       TIMEOUT_AGREGACAO: "15"
