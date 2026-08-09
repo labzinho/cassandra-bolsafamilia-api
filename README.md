@@ -26,8 +26,9 @@ docker compose up -d
  Container bolsafamilia-api        Started
 ```
 
-O `Healthy` leva cerca de um minuto. Depois disso a API ainda constrói o
-catálogo de municípios no primeiro boot — outro minuto. Acompanhe:
+O `Healthy` leva cerca de 20 segundos. Depois disso a API constrói o catálogo
+de municípios no primeiro boot — outros ~10 segundos, com milhares de leituras
+pontuais correndo concorrentes. Acompanhe:
 
 ```sh
 docker compose logs -f api
@@ -37,7 +38,7 @@ docker compose logs -f api
 ```
 bolsafamilia-api | INFO bfapi.db · conectado ao Cassandra em ['cassandra']
 bolsafamilia-api | INFO bfapi.catalogo · catálogo: 5571 partições encontradas, buscando os nomes
-bolsafamilia-api | INFO bfapi.catalogo · catálogo construído: 5571 municípios em 41.3s
+bolsafamilia-api | INFO bfapi.catalogo · catálogo construído: 5571 municípios em 10.4s
 ```
 
 Verificando:
@@ -58,7 +59,7 @@ API
   · catálogo ........... 5571 municípios
 
 Dados
-  ✓ catálogo respondendo: Salvador
+  ✓ catálogo respondendo: SALVADOR
 
 Resultado
   Ambiente pronto.  Documentação: http://localhost:8000/docs
@@ -92,6 +93,28 @@ dinâmico, não há `ALLOW FILTERING`: a API só sabe fazer o que o modelo de da
 foi desenhado para responder.
 
 ### Exemplos
+
+A rota central do laboratório — "quanto o NIS *tal* recebeu?". Este NIS tem
+quatro parcelas: a competência 2026-03 liquidou também três retroativos, e o
+total soma as quatro:
+
+```sh
+curl -s "http://localhost:8000/beneficiarios/12845615657/pagamentos" \
+  | jq '{nis, nome, parcelas, total_recebido_brl, meses: [.pagamentos[].mes_referencia_texto]}'
+
+```
+
+```json
+{
+  "nis": "12845615657",
+  "nome": "GELCIMAR BARROSO DE LIMA",
+  "parcelas": 4,
+  "total_recebido_brl": "R$ 3.000,00",
+  "meses": ["março/2026", "fevereiro/2026", "janeiro/2026", "dezembro/2025"]
+}
+```
+
+Do nome ao código ao pagamento, que é o encadeamento que um agente precisa fazer:
 
 ```sh
 curl -s "http://localhost:8000/municipios?nome=salvador&uf=BA" | jq
