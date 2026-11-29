@@ -5,7 +5,7 @@ Contact: infobarbosa@gmail.com<br>
 Github: [infobarbosa](https://github.com/infobarbosa)
 
 API de consulta aos pagamentos do Programa Bolsa Família, servida a partir de
-[cassandra-bolsafamilia-preloaded](https://github.com/infobarbosa/cassandra-bolsafamilia-preloaded).
+[cassandra-bolsafamilia-preloaded](https://github.com/labzinho/cassandra-bolsafamilia-preloaded).
 
 Ela é **peça de ambiente** de um laboratório de agentes LLM: o aluno não a
 constrói, ele a consome. Sobe junto com o banco em um `docker compose up -d` e
@@ -222,7 +222,7 @@ make help      # o resto
 
 ```
 
-Publicação em `ghcr.io/infobarbosa/cassandra-bolsafamilia-api` pelo workflow
+Publicação em `ghcr.io/labzinho/cassandra-bolsafamilia-api` pelo workflow
 `.github/workflows/publish.yml`, a cada push em `main` e a cada tag `v*`.
 
 ---

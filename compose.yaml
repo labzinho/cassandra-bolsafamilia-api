@@ -9,7 +9,7 @@
 
 services:
   cassandra:
-    image: ghcr.io/infobarbosa/cassandra-bolsafamilia-preloaded:${CASSANDRA_TAG:-5.0.8}
+    image: ghcr.io/labzinho/cassandra-bolsafamilia-preloaded:${CASSANDRA_TAG:-5.0.8}
     container_name: cassandra-bolsafamilia
     # A imagem pré-carregada só existe para amd64. Em Mac com Apple Silicon ela
     # roda emulada — funciona, mas é mais lenta. Em Docker Desktop, ative
@@ -34,7 +34,7 @@ services:
       start_period: 60s
 
   api:
-    image: ghcr.io/infobarbosa/cassandra-bolsafamilia-api:latest
+    image: ghcr.io/labzinho/cassandra-bolsafamilia-api:latest
     # Para desenvolver a própria API, comente a linha acima e descomente:
     # build: .
     container_name: bolsafamilia-api

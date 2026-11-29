@@ -1,4 +1,4 @@
-IMAGEM ?= ghcr.io/infobarbosa/cassandra-bolsafamilia-api
+IMAGEM ?= ghcr.io/labzinho/cassandra-bolsafamilia-api
 TAG    ?= 1.0.0
 
 .DEFAULT_GOAL := help
